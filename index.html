@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Quest • Build Your Block</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b16;--panel:#101121;--line:#292942;--white:#f6f4ff;--muted:#b8b4cc;--lime:#d5fc76;--violet:#b7a0ff;--blue:#6de6ed;--gold:#ffd176}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#211a3b,var(--bg) 62%);color:var(--white);font:15px system-ui,sans-serif;min-height:100vh}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.wrap{width:min(1260px,94%);margin:auto}.top{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}.brand{font-weight:950;letter-spacing:-.04em;font-size:21px;display:flex;align-items:center;gap:10px}.mark{background:var(--lime);color:#121423;display:grid;place-items:center;width:29px;height:29px;border-radius:6px;font:900 19px monospace;box-shadow:3px 3px #685a9b}.mono,kbd{font:700 11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.by{color:var(--muted);margin-left:10px}.actions{display:flex;gap:8px}.small,.pick,.touch button{border:1px solid var(--line);background:#17162b;color:var(--white);padding:9px 13px;border-radius:7px}.small:hover,.pick:hover,.touch button:hover{border-color:var(--violet)}.hero{padding:22px 0 16px;display:flex;justify-content:space-between;align-items:end;gap:12px}.hero h1{font-size:clamp(30px,5vw,53px);line-height:1;margin:5px 0 0;letter-spacing:-.07em}.eyebrow{color:var(--violet)}.stats{display:flex;gap:6px}.stat{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:8px;min-width:78px}.stat span{display:block;color:var(--muted)}.stat strong{font-size:20px;color:var(--lime)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:14px}.game{min-width:0}.stage{height:auto;aspect-ratio:16/8.7;position:relative;overflow:hidden;background:#12142d;border:1px solid #51476f;border-radius:12px;isolation:isolate}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.overlay{position:absolute;inset:0;padding:6%;display:flex;align-items:center;background:linear-gradient(90deg,#0b0b1bea,#10102861 70%,transparent)}.overlay.hidden{display:none}.intro{width:min(510px,100%);text-shadow:2px 3px #0a0918}.intro h2{font-size:clamp(37px,7.7vw,104px);line-height:.81;letter-spacing:-.09em;margin:14px 0;font-weight:1000;text-transform:uppercase}.intro h2 em{font-style:normal;color:var(--lime)}.intro p{max-width:340px;color:#efebff;line-height:1.4;margin:13px 0 18px}.primary{border:0;border-radius:7px;padding:12px 18px;background:var(--lime);color:#141626;font-weight:900;box-shadow:0 4px #627743}.primary:hover{background:#edffbe}.prompt{position:absolute;left:50%;bottom:13%;translate:-50%;background:#151328;border:1px solid var(--lime);color:var(--lime);padding:9px 14px;border-radius:6px;white-space:nowrap}.hidden,[hidden]{display:none!important}.controls{display:flex;align-items:center;gap:13px;justify-content:space-between;padding:11px 1px;color:var(--muted);flex-wrap:wrap}.controls kbd{background:#1a1930;border:1px solid #3d3857;border-radius:4px;color:white;padding:3px 5px}.touch{display:none;gap:5px}.side{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px;align-self:start}.side h2{font-size:21px;letter-spacing:-.045em;margin:4px 0 12px}.stop{display:flex;text-align:left;align-items:center;gap:9px;width:100%;background:#161629;border:1px solid #2c2944;border-radius:7px;padding:9px;margin:7px 0;color:white}.stop b,.stop small{display:block}.stop small{color:var(--muted);font-size:11px}.stop .num{color:var(--violet);background:#24203e;border-radius:5px;width:27px;height:27px;display:grid;place-items:center;flex:none}.stop.current{border-color:var(--lime);background:#212938}.stop.done .num{color:var(--lime)}.stop:disabled{cursor:default}.tracker{height:4px;background:#292840;margin-top:13px;border-radius:4px}.tracker div{background:var(--lime);height:100%;border-radius:4px;transition:width .2s}.foot{border-top:1px solid var(--line);color:var(--muted);padding:12px 0;display:flex;justify-content:space-between;gap:10px;font-size:12px}
+dialog{width:min(605px,92vw);max-height:90vh;overflow:auto;background:#151528;color:white;border:1px solid #6a5b94;border-radius:15px;padding:24px;box-shadow:0 24px 90px #0009}dialog::backdrop{background:#070710bd;backdrop-filter:blur(3px)}dialog h2{font-size:clamp(25px,5vw,39px);letter-spacing:-.06em;margin:6px 0 9px;line-height:1.04}dialog p{line-height:1.55;color:#ddd7ee;margin:10px 0}dialog .pick{display:block;width:100%;text-align:left;margin:8px 0;padding:12px}.dialoghead{display:flex;justify-content:space-between;align-items:center}.result{border-left:3px solid var(--lime);padding:8px 13px;background:#24283a;margin:14px 0}.tier{border:1px solid var(--line);border-radius:8px;margin:7px 0;padding:10px 12px}.tier b{color:var(--lime)}a{color:var(--blue)}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}.side h2{margin:0 6px 0 0}.side .eyebrow,.tracker{display:none}.stop{width:auto;flex:1 1 125px;margin:0}.hero{padding:13px 0}.top{height:56px}}@media(max-width:530px){.by{display:none}.hero{align-items:start;flex-direction:column}.stage{aspect-ratio:1.45}.overlay{padding:4%}.intro p{font-size:13px;margin:9px 0}.intro h2{margin:8px 0}.controls{font-size:12px}.stat{padding:5px 9px}}@media(pointer:coarse){.touch{display:flex}.touch button{min-width:44px;min-height:44px;touch-action:none}}
+
+:root{--bg:#1a2d27;--panel:#253d32;--line:#52664d;--white:#fff4dc;--muted:#d8d9b7;--lime:#f5d37c;--violet:#f5bc99;--blue:#bce3ba}.wrap{max-width:1240px}.hero h1,dialog h2{font-family:Georgia,serif;font-weight:900;letter-spacing:-.05em}body{background:radial-gradient(ellipse at 38% 0%,#3a5440,var(--bg) 68%)}.stage{border-color:#a79c6a;box-shadow:0 8px 0 #101e18}.overlay{background:linear-gradient(90deg,#191e17ed,#1b251ab5 46%,#1b251a24 76%)}.intro h2{font-family:Georgia,serif;letter-spacing:-.085em;text-shadow:4px 5px #26261a}.intro p{color:#fff1ca}.small,.pick,.touch button,.stop{background:#304738;color:var(--white);border-color:#596b50}.stop.current{background:#434e36}.stop .num{background:#46553b}.stop:disabled{opacity:.67}.primary{box-shadow:0 4px #a17543}.prompt{bottom:6%;background:#273727;border-color:#f4d191}.controls kbd{background:#2a4134;border-color:#687658}.tracker{background:#202f26}.mark{box-shadow:3px 3px #9e774f}.controls{padding-top:18px}dialog{background:#293b2d;border-color:#aa9d6d}dialog p{color:#fff0d3}.result{background:#394c36}.scene{position:absolute;top:12px;left:12px;background:#283a2c;color:#fff0cf;padding:7px 10px;border:1px solid #e1bf80;border-radius:5px;pointer-events:none}.secondary{margin-top:8px}
+@media(max-width:530px){.scene{font-size:9px;top:6px;left:6px}.stage{aspect-ratio:1.6}.intro h2{font-size:clamp(36px,10vw,53px)}}
+
+body.city-theme{--bg:#0f1224;--panel:#191d35;--line:#373e62;--white:#f7f2ff;--muted:#c9c8e5;--lime:#8ef6ee;--violet:#f8a8d9;--blue:#90e9ff;background:radial-gradient(ellipse at 33% 0%,#2b2851,var(--bg) 70%)}
+.city-theme .stage{border-color:#66639a;box-shadow:0 8px #0a0c20}.city-theme .small,.city-theme .pick,.city-theme .stop,.city-theme .touch button{background:#242846;border-color:#434a72}.city-theme .stop.current{background:#343557;border-color:#81e9e4}.city-theme .stop .num{background:#37345c}.city-theme .overlay{background:linear-gradient(90deg,#0d0e21f5,#14172ab0 43%,transparent 82%)}.city-theme .primary{box-shadow:0 4px #4e929c}.city-theme .intro p{color:#f2eaff}.city-theme .intro h2,.city-theme .hero h1{font-family:system-ui,sans-serif;font-weight:1000}.city-theme .scene,.city-theme .prompt{background:#171c37ef;border-color:#7977ac;color:#b8fff4}.city-theme dialog{background:#222541;border-color:#7775a3}.city-theme dialog p{color:#eee8ff}.city-theme .result,.city-theme .controls kbd{background:#333858}.objective{left:auto;right:12px;max-width:60%;text-align:right}.stop[hidden]{display:none}@media(max-width:530px){.objective{max-width:47%;right:6px}}
+</style>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><span class="mark">$</span> Money Quest <span class="by mono">BESN X Community</span></div><div class="actions"><button class="small" id="sound" aria-pressed="false" aria-label="Sound off">♪ Off</button><button class="small" id="partners">Partner showcase</button></div></header>
+<section class="hero"><div><div class="eyebrow mono">Toledo, Ohio · City to suburbs</div><h1>Build Your Block</h1></div><div class="stats" aria-label="Player totals"><div class="stat"><span class="mono">Wallet</span><strong id="wallet">$40</strong></div><div class="stat"><span class="mono">Savings</span><strong id="savings">$0</strong></div><div class="stat"><span class="mono">Impact</span><strong id="impact">0</strong></div></div></section>
+<main class="layout">
+<div class="game">
+<div class="stage"><canvas width="640" height="348" id="city" aria-label="Walkable pixel-art Toledo city and neighborhood"></canvas><div id="scene" class="scene mono hidden"></div><div id="objective" class="scene objective mono hidden"></div><div class="overlay" id="intro"><div class="intro"><span class="mono eyebrow">Co-created with BXC youth</span><h2>Money<br><em>Quest</em></h2><p>Take on three levels in neon Toledo, then unlock a whole new neighborhood.</p><button class="primary" id="start">Start playing →</button></div></div><button id="prompt" class="prompt mono hidden"></button></div>
+<div class="controls"><div><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move &nbsp; <kbd>E</kbd> Interact</div><div class="touch"><button data-key="ArrowLeft" aria-label="Move left">←</button><button data-key="ArrowRight" aria-label="Move right">→</button><button data-key="ArrowUp" aria-label="Move up">↑</button><button data-key="ArrowDown" aria-label="Move down">↓</button><button data-key="KeyE">Talk</button></div><div class="actions"><button class="small" id="journal">Quest journal</button><button class="small" id="restart">Restart</button></div></div>
+</div>
+<aside class="side"><div class="eyebrow mono">Toledo route</div><h2>Quest route</h2><div id="route" style="display:contents"></div><div id="sideCount" class="mono" style="margin-top:12px;color:var(--muted)"></div><div class="tracker" aria-hidden="true"><div id="progress"></div></div><div class="sr" id="announcement" aria-live="polite"></div></aside>
+</main>
+<footer class="foot"><span>Created with help from young people at BESN X Community</span><span>Progress saves in this browser</span></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('city'), modal = $('modal');
+const W = canvas.width, H = canvas.height;
+const money = value => '$' + value.toLocaleString('en-US');
+const missions = [
+ {mode:'Career Mode', name:'First Paycheck', building:'JOB HUB', color:'#d9a4ff', person:'Jalen', topic:'Earn & save', text:'Your first shift pays $80. An upcoming bus pass costs $25. What will you do with your paycheck?', choices:[
+  {label:'Set aside $25 for the bus and move $30 to savings',cash:25,save:30,expense:25,earn:80,note:'After paying for the bus pass and moving $30 to savings, you have $25 of the paycheck left to spend.'},
+  {label:'Buy the $25 bus pass and keep the rest in your wallet',cash:55,expense:25,earn:80,note:'You covered transportation and kept $55 available. Setting some aside can give you a cushion for the next surprise.'}]},
+ {mode:'Entrepreneur Mode', name:'Pop-Up Shop', building:'MAKER SHOP', color:'#ffb475', person:'Maya', topic:'Invest & earn', text:'A market pop-up offers custom game stickers. You can make a small batch with confirmed orders or buy supplies for a bigger batch and hope it sells.', choices:[
+  {label:'Spend $30 on a small batch with $60 in confirmed orders',cost:30,revenue:60,note:'The pop-up earns $30 in profit after you subtract $30 in supply costs from $60 in sales.'},
+  {label:'Spend $60 on the big batch. Sales come in at $45',cost:60,revenue:45,note:'You brought in $45 in sales and lost $15 after supply costs. Testing demand before buying more stock can reduce risk.'}]},
+ {mode:'Tournament Mode', name:'Scam Speedrun', building:'CREDIT UNION', color:'#70e4f2', person:'Dee', topic:'Protect your money', text:'Three messages just hit your inbox. Decide how to respond to each before anyone gets access to your wallet.'},
+ {mode:'Community Mode', name:'Build the Block', building:'STEM LAB', color:'#d5fc76', person:'Ari', topic:'Spend with purpose', text:'Your neighborhood STEM lab is opening a weekend game design club. Choose how you want to support it.', choices:[
+  {label:'Pitch in $35 for shared supplies',cost:35,impact:30,note:'Shared supplies give more players a chance to build and test their first games.'},
+  {label:'Pitch in $15 and volunteer at a session',cost:15,impact:25,note:'Combining time and money helps the club while keeping more cash available for your needs.'},
+  {label:'Keep your cash and volunteer at a session',impact:15,note:'You can contribute your time and skills while protecting your budget.'}]}
+];
+const scams = [
+ {message:'“BXC giveaway! You won $100. Send $10 to unlock it.”',bad:'Send the $10 fee',good:'Ignore it and check with BXC directly',loss:10,note:'A surprise prize that asks for money up front is a warning sign.'},
+ {message:'“Bank security here. Read us the one-time code we just sent you.”',bad:'Read the code back',good:'Hang up and call the number on your card',loss:25,note:'Keep one-time sign-in codes private. Contact your bank through a number you already trust.'},
+ {message:'“Get guaranteed double returns by tomorrow. Click now.”',bad:'Put $15 into the offer',good:'Skip the offer and verify the source',loss:15,note:'An urgent promise of guaranteed high returns is a warning sign.'}
+];
+const shops=[
+ {name:'Job Hub',x:110,y:92,c:'#af5d47',trim:'#edb379',npc:'Jalen',type:0},
+ {name:'Maker Shop',x:370,y:92,c:'#ad7742',trim:'#f4cc82',npc:'Maya',type:1},
+ {name:'Credit Union',x:630,y:92,c:'#467b77',trim:'#b3daae',npc:'Dee',type:2},
+ {name:'STEM Lab',x:890,y:92,c:'#6871a2',trim:'#dac6ed',npc:'Ari',type:3},
+ {name:'Broadway Market',x:180,y:422,c:'#a35560',trim:'#f3c096',npc:'Rosa',type:4},
+ {name:'Community Garden',x:810,y:422,c:'#587644',trim:'#d5de91',npc:'Miles',type:5}
+];
+const litter=[[454,444],[527,499],[599,418],[478,583],[644,560]];
+const town={w:1152,h:704};
+const shopW=166, shopH=126, home={x:387,y:328}, keys=new Set();
+const sideNames=['Market Delivery','Rainy Day Fund','Garden Clean-Up'];
+const storageKey='money-quest-city-v2';
+const oldStorageKey='money-quest-neighborhood-v1';
+let state,player,room=-1,cam={x:0,y:0},started=false,time=0,last=0,sound=false,audio,focusSource,walking=false;
+let resume=null,oldNeighborhood=null;
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey));
+ if(data?.city>=0&&data.city<=3&&Array.isArray(data.trash))resume=data;
+ const old=JSON.parse(localStorage.getItem(oldStorageKey));
+ if(!resume&&old?.next>=0&&old.next<=4&&Array.isArray(old.trash))oldNeighborhood=old;
+}catch{}
+const empty=()=>({cash:40,save:0,impact:0,next:0,earnings:0,scamIndex:0,protected:0,delivery:0,fund:0,garden:0,trash:[],city:0,cityDone:false});
+function saveGame(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+function reset(play,restore=false){
+ state=restore&&resume?resume:empty();
+ if(restore&&!resume&&oldNeighborhood)state.previousNeighborhood=oldNeighborhood;
+ player={...stageHome(),dir:'down'};room=-1;cam=camera();started=play;walking=false;keys.clear();
+ if(!play&&inCity())cam.y=43;
+ $('intro').classList.toggle('hidden',play);$('scene').classList.toggle('hidden',!play);$('objective').classList.toggle('hidden',!play);$('prompt').classList.add('hidden');update();
+ if(play){saveGame();document.activeElement?.blur();}
+}
+function update(){
+ $('wallet').textContent=money(state.cash);$('savings').textContent=money(state.save);$('impact').textContent=state.impact;
+ document.body.classList.toggle('city-theme',inCity());
+ const done=state.city+Number(state.cityDone)+state.next;
+ $('progress').style.width=(done/7*100)+'%';
+ routeEntries.forEach((b,i)=>{
+  const cityEntry=i<districts.length;
+  const active=cityEntry?i===state.city:!inCity()&&i-3===state.next;
+  const completed=cityEntry?i<state.city||i===state.city&&state.cityDone:!inCity()&&i-3<state.next;
+  b.hidden=!cityEntry&&inCity();b.disabled=!started||(cityEntry?!active:i-3>state.next);
+  b.classList.toggle('current',active);b.classList.toggle('done',completed);
+  if(active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+  b.querySelector('.num').textContent=completed?'✓':String(i+1).padStart(2,'0');
+ });
+ const count=Number(state.delivery===2)+Number(state.fund===2)+Number(state.garden===2);
+ $('sideCount').textContent=inCity()?Math.min(3,done)+' / 3 city levels cleared · Suburbs locked until boarding':count+' / 3 side quests complete';
+ $('announcement').textContent=inCity()?districts[state.city].name+(state.cityDone?' · Boarding pass ready':' · '+districts[state.city].title):state.next<4?'Current mission: '+missions[state.next].name:'All four neighborhood missions complete';
+}
+function tone(notes){
+ if(!sound)return;
+ try{
+  audio ??= new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended') audio.resume().catch(()=>{});
+  notes.forEach((hz,i)=>{const osc=audio.createOscillator(), gain=audio.createGain(), at=audio.currentTime+i*.085; osc.type='triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.12,at);gain.gain.exponentialRampToValueAtTime(.001,at+.16);osc.connect(gain).connect(audio.destination);osc.start(at);osc.stop(at+.17);});
+ }catch{}
+}
+function button(label,fn,klass='pick'){const b=document.createElement('button');b.className=klass;b.textContent=label;b.onclick=fn;modal.append(b);return b}
+function panel(tag,title,body){
+ if(!modal.open)focusSource=document.activeElement;
+ keys.clear(); modal.innerHTML='<div class="dialoghead"><span class="mono eyebrow">'+tag+'</span><button class="small" id="closeDialog" aria-label="Close">✕</button></div><h2 id="modalTitle">'+title+'</h2>'+body;
+ $('closeDialog').onclick=()=>modal.close(); if(!modal.open)modal.showModal(); $('closeDialog').focus();
+}
+modal.addEventListener('close',()=>{keys.clear(); if(focusSource?.isConnected&&!focusSource.disabled) focusSource.focus();});
+function finishMission(note,delta){
+ state.next++; update(); saveGame(); tone([440,620,820]); panel('Mission complete',missions[state.next-1].name,'<p class="result">'+note+'</p><p>'+delta+'</p>');
+ button(state.next===4?'See your impact →':'Back to the block →',()=>state.next===4?summary():modal.close(),'primary');
+}
+function choose(choice){
+ const before=state.cash;
+ state.cash+=(choice.cash||0)+(choice.revenue||0)-(choice.cost||0);
+ state.save+=choice.save||0;state.impact+=choice.impact||0;state.earnings+=(choice.earn||0)+(choice.revenue||0);
+ const delta=state.cash-before;
+ finishMission(choice.note,'Wallet '+(delta<0?'−':'+')+money(Math.abs(delta))+(choice.save?' · Savings +'+money(choice.save):'')+(choice.impact?' · Impact +'+choice.impact:''));
+}
+function mission(){
+ if(!started||state.next>=missions.length)return;
+ const m=missions[state.next];
+ if(state.next===2){scam();return;}
+ panel(m.mode+' · '+m.topic,m.name,'<p><strong>'+m.person+'</strong> · '+m.text+'</p>');
+ m.choices.forEach(choice=>{
+  const insufficient=(choice.cost||0)>state.cash;
+  const b=button(choice.label+(insufficient?' · Need '+money(choice.cost):''),()=>choose(choice));
+  b.disabled=insufficient;
+ });
+}
+function scam(){
+ if(state.scamIndex===scams.length){finishMission('You spotted '+state.protected+' of 3 scam attempts.','Verification protects your money and account access.');return;}
+ const item=scams[state.scamIndex];
+ panel('Tournament Mode · Round '+(state.scamIndex+1)+' / '+scams.length,'Scam Speedrun','<p class="result">'+item.message+'</p>');
+ function answer(safe){
+  const loss=safe?0:Math.min(state.cash,item.loss);
+  state.cash-=loss;state.protected+=Number(safe);state.scamIndex++;update();saveGame();tone(safe?[520,700]:[240,155]);
+  panel('Scam Speedrun · Round '+state.scamIndex+' / '+scams.length,safe?'Scam avoided':'Scam slipped through','<p class="result">'+item.note+'</p><p>'+(safe?'Wallet protected.':'Simulated wallet loss: '+money(loss)+'.')+'</p>');
+  button(state.scamIndex===3?'Finish challenge →':'Next message →',scam,'primary');
+ }
+ if(state.scamIndex===1){button(item.good,()=>answer(true));button(item.bad,()=>answer(false));}
+ else{button(item.bad,()=>answer(false));button(item.good,()=>answer(true));}
+}
+function summary(){
+ panel('Block complete','Look what you built.','<p>You earned a paycheck, ran a pop-up, faced three scam attempts, and chose how to support your local STEM lab.</p><div class="result"><b>'+money(state.cash)+' wallet · '+money(state.save)+' savings · '+state.impact+' impact</b><p>'+money(state.earnings)+' in wages and sales · '+state.protected+'/3 scams avoided · '+[state.delivery,state.fund,state.garden].filter(value=>value===2).length+' side quests complete</p></div>');
+ button('Partner showcase',partners,'primary');button('Keep exploring',()=>modal.close());
+}
+function partners(){
+ panel('BESN X Community · Partnership','Bring Money Quest to your community','<p>Designed for youth and families in trusted spaces such as Lucas Metropolitan Housing sites and the BXC STEM Center. Explore a financial literacy partnership built around gameplay and workshops.</p><div class="tier"><b>$5,000 · Community Sponsor</b><br>In-game and event logo placement plus program acknowledgment.</div><div class="tier"><b>$10,000 · Program Sponsor</b><br>Branded in-game content and workshop integration.</div><div class="tier"><b>$25,000+ · Title Sponsor</b><br>District branding, naming rights, and full program integration with BXC and LMH.</div><p>Talk with Timothy Fields at <a href="mailto:tfields@besnxc.org">tfields@besnxc.org</a>.</p>');
+}
+function questNotice(title,text,apply){
+ panel('Side quest',title,'<p>'+text+'</p>');
+ if(apply)button('Continue →',()=>{apply();update();saveGame();tone([520,700,880]);modal.close()},'primary');
+}
+function sideQuest(i){
+ if(i===4){
+  if(state.delivery===0)questNotice(sideNames[0],'Rosa has a crate of snacks for the STEM Lab. Deliver it to Ari and earn $20.',()=>{state.delivery=1});
+  else if(state.delivery===1)questNotice(sideNames[0],'The snack crate is ready. Take it to Ari inside the STEM Lab.');
+  else questNotice(sideNames[0],'Rosa thanks you for making sure the weekend club has snacks.');
+ }
+ if(i===2){
+  if(state.fund===0)questNotice(sideNames[1],'Dee challenges you to build $50 in emergency savings. Reach the goal to earn 10 Impact.',()=>{state.fund=1});
+  else if(state.fund===1&&state.save>=50)questNotice(sideNames[1],'You reached $50 in emergency savings. Claim 10 Impact for hitting the goal.',()=>{state.fund=2;state.impact+=10});
+  else if(state.fund===1){
+   panel('Side quest',sideNames[1],'<p>Move money from your wallet to savings. Current savings <strong>'+money(state.save)+'</strong> of $50.</p>');
+   const amount=Math.min(50-state.save,state.cash);
+   const deposit=button('Move '+money(amount)+' to savings',()=>{state.cash-=amount;state.save+=amount;update();saveGame();sideQuest(2)},'primary');deposit.disabled=amount<=0;
+  }else questNotice(sideNames[1],'You reached the emergency savings goal and earned 10 Impact.');
+ }
+ if(i===5){
+  if(state.garden===0)questNotice(sideNames[2],'Miles needs help picking up five scraps around the town square. Return here for $15 and 15 Impact.',()=>{state.garden=1});
+  else if(state.garden===1&&state.trash.length===litter.length)questNotice(sideNames[2],'The square is ready for market day. Claim $15 and 15 Impact.',()=>{state.garden=2;state.cash+=15;state.impact+=15});
+  else if(state.garden===1)questNotice(sideNames[2],'You collected '+state.trash.length+' of '+litter.length+' scraps. Look around the paths and grass near the fountain.');
+  else questNotice(sideNames[2],'The square is clean. Miles thanks you for helping out.');
+ }
+}
+function talk(i){
+ const shop=shops[i];
+ panel(shop.name,shop.npc,'<p>'+(['Ready to talk about your first paycheck?','Want to try running a market pop-up?','How are you looking after your money?','What should we build for the block?','Welcome to Broadway Market.','Welcome to the community garden.'][i])+'</p>');
+ if(i===state.next&&i<4)button('Play '+missions[i].name,mission);
+ else if(i<4&&i>state.next)button('View quest route',journal);
+ if(i===2||i>=4)button(i===2?sideNames[1]:sideNames[i===4?0:2],()=>sideQuest(i));
+ if(i===3&&state.delivery===1)button('Deliver Rosa’s snack crate',()=>questNotice(sideNames[0],'Ari accepts the crate. You earned $20 and 10 Impact.',()=>{state.delivery=2;state.cash+=20;state.impact+=10}));
+}
+function journal(){
+ if(inCity()){
+  panel('Quest journal','From the city to the suburbs',
+   districts.map((d,i)=>'<div class="tier"><b>'+d.name+'</b><br>'+ (i<state.city?'Complete':i===state.city?(state.cityDone?'Boarding pass ready. Head east to the transit shelter.':d.task):'Locked')+'</div>').join('')+
+   '<p>Broadway Neighborhood unlocks after the third city level.</p>');
+  return;
+ }
+ const status=[
+  state.delivery===2?'Complete':state.delivery?'Bring Rosa’s crate to Ari at the STEM Lab.':'Talk to Rosa at Broadway Market, southwest of the fountain.',
+  state.fund===2?'Complete':state.fund?money(state.save)+' saved toward $50. Talk to Dee at the Credit Union.':'Talk to Dee at the Credit Union.',
+  state.garden===2?'Complete':state.garden?state.trash.length+' / '+litter.length+' scraps collected. Return to Miles when finished.':'Talk to Miles at the Community Garden, southeast of the fountain.'
+ ];
+ panel('Quest journal','Your neighborhood quests',
+  '<p>'+ (state.next<4?'Next main mission · <strong>'+missions[state.next].name+'</strong> at '+shops[state.next].name+'.':'All four main missions complete.')+'</p>'+
+  sideNames.map((name,i)=>'<div class="tier"><b>'+name+'</b><br>'+status[i]+'</div>').join(''));
+ if(started&&state.next===4)button('View your results',summary,'primary');
+}
+const door=i=>({x:shops[i].x+shopW/2,y:shops[i].y+shopH});
+function enter(i,tour=false){
+ room=i;player={x:320,y:tour?212:285,dir:'up'};keys.clear();cam=camera();
+}
+function exit(){
+ const d=inCity()?cityDoor():door(room);player={x:d.x,y:d.y+24,dir:'down'};room=-1;cam=camera();keys.clear();
+}
+const districts=[
+ {name:'Downtown Arcade',title:'Opening Shift',task:'Finish a shift at the arcade and decide how to split your first $75.',place:'BROADWAY ARCADE',npc:'Imani',x:320,accent:'#ff77bd',other:'#75dbe7',base:'#262b4c',style:'arcade',choices:[
+  {label:'Save $25 and keep $50 for the next stop',cash:50,save:25,earn:75,note:'You earned $75. Putting $25 aside gives you room to handle a surprise later.'},
+  {label:'Keep the full $75 in the wallet',cash:75,earn:75,note:'You have the whole paycheck available. A separate savings balance can help protect part of it from everyday spending.'}]},
+ {name:'Warehouse Market',title:'Market Math',task:'The market offers a booth for your game-art prints. Choose how to stock it.',place:'WAREHOUSE MARKET',npc:'Kai',x:570,accent:'#ffb970',other:'#dd83ed',base:'#382941',style:'market',choices:[
+  {label:'Spend $30 to fill confirmed orders worth $55',cash:25,earn:55,note:'Your $55 in sales minus $30 in supplies leaves $25 in profit.'},
+  {label:'Spend $60 on inventory. Weekend sales reach $42',cash:-18,earn:42,note:'The larger batch sold $42, for a loss of $18. Preorders can help you estimate demand before you spend.'}]},
+ {name:'Riverfront Station',title:'The Ticket Trap',task:'A stranger texts a QR code for an “express ticket.” Choose how to get a boarding pass.',place:'TOLEDO RIVER STATION',npc:'Zoe',x:760,accent:'#82ebef',other:'#bda2ff',base:'#222e50',style:'station',choices:[
+  {label:'Check the route at the ticket desk and pay the $5 fare',cash:-5,note:'You verified the route at the station and paid $5. Your boarding pass is ready.'},
+  {label:'Try the $15 QR offer, then get a $5 ticket at the desk',cash:-20,note:'The QR offer costs $15 and produces no ticket. The official desk issues a valid pass for $5.'}]}
+];
+const inCity=()=>state.city<districts.length;
+const cityDepot={x:926,y:399};
+function stageHome(){
+ return inCity()?{x:districts[state.city].x-8,y:302}:{...home};
+}
+function cityMission(){
+ const d=districts[state.city];
+ if(state.cityDone){
+  panel(d.name,'Ready for the next stop','<p>Head to the transit shelter east of here and show your boarding pass.</p>');
+  return;
+ }
+ panel(d.name,d.title,'<p><strong>'+d.npc+'</strong> · '+d.task+'</p>');
+ d.choices.forEach(choice=>button(choice.label,()=>{
+  state.cash+=choice.cash;state.save+=choice.save||0;state.earnings+=choice.earn||0;
+  state.cityDone=true;update();saveGame();tone([440,620,820]);
+  panel('Level cleared',d.title,'<p class="result">'+choice.note+'</p><p>Boarding pass earned. Walk east to the transit shelter to continue.</p>');
+  button('Back to the city →',()=>modal.close(),'primary');
+ }));
+}
+function transit(){
+ const d=districts[state.city];
+ if(!state.cityDone){
+  panel(d.name,'Transit shelter','<p>Finish '+d.title+' to earn your boarding pass.</p>');
+  return;
+ }
+ const lastCity=state.city===districts.length-1;
+ const nextName=lastCity?'Broadway Neighborhood':districts[state.city+1].name;
+ panel('Boarding pass confirmed',lastCity?'Suburban expansion unlocked':nextName,
+  '<p>'+ (lastCity?'You cleared all three city levels. Take your wallet and savings to Broadway Neighborhood, where six locations and a new set of quests are waiting.':'Board the shuttle to continue. Your wallet and savings travel with you.')+'</p>');
+ button('Travel to '+nextName+' →',()=>{
+  state.city++;state.cityDone=false;
+  if(lastCity&&state.previousNeighborhood){
+   const prev=state.previousNeighborhood;
+   for(const name of ['next','impact','scamIndex','protected','delivery','fund','garden','trash'])state[name]=prev[name];
+   state.cash+=prev.cash-40;state.save+=prev.save;state.earnings+=prev.earnings;
+   delete state.previousNeighborhood;
+  }
+  room=-1;player={...stageHome(),dir:'down'};cam=camera();walking=false;modal.close();update();saveGame();tone([392,523,659,784]);
+ },'primary');
+}
+function cityDoor(){
+ const d=districts[state.city];return {x:d.x,y:238};
+}
+function cityGuide(i){
+ if(!started||i!==state.city)return;
+ if(state.cityDone){
+  room=-1;player={x:cityDepot.x-16,y:cityDepot.y,dir:'right'};cam=camera();transit();
+ }else{enter(0,true);cityMission();}
+}
+const routeEntries=[];
+function makeRoute(name,subtext,go){
+ const b=document.createElement('button');b.className='stop';b.innerHTML='<span class="num mono"></span><span><b>'+name+'</b><small>'+subtext+'</small></span>';
+ b.onclick=go;$('route').append(b);routeEntries.push(b);
+}
+districts.forEach((d,i)=>makeRoute(d.title,d.name,()=>cityGuide(i)));
+missions.forEach((m,i)=>makeRoute(m.name,shops[i].name,()=>{if(!inCity()){enter(i,true);talk(i);}}));
+function nearest(){
+ const targets=inCity()?(room<0?[
+  {...cityDoor(),reach:30,label:'Enter '+districts[state.city].place.toLowerCase(),go:()=>enter(0)},
+  {...cityDepot,reach:35,label:'Transit shelter',go:transit}
+ ]:[
+  {x:320,y:176,reach:52,label:'Talk to '+districts[state.city].npc,go:cityMission},
+  {x:320,y:305,reach:30,label:'Exit to the city',go:exit}
+ ]):room<0?shops.map((s,i)=>({...door(i),reach:33,label:'Enter '+s.name,go:()=>enter(i)})):[
+  {x:320,y:176,reach:52,label:'Talk to '+shops[room].npc,go:()=>talk(room)},
+  {x:320,y:305,reach:30,label:'Exit to the neighborhood',go:exit}
+ ];
+ if(!inCity()&&room<0&&state.garden===1)litter.forEach(([x,y],i)=>{
+  if(!state.trash.includes(i))targets.push({x,y,reach:24,label:'Pick up litter',go:()=>{state.trash.push(i);update();saveGame();tone([740,990]);}});
+ });
+ return targets.map(t=>({...t,d:Math.hypot(t.x-player.x,t.y-player.y)})).filter(t=>t.d<=t.reach).sort((a,b)=>a.d-b.d)[0];
+}
+function interact(){if(started&&!modal.open)nearest()?.go();}
+$('start').textContent=resume?'Continue playing →':'Start playing →';
+$('start').onclick=()=>{reset(true,true);tone([330,440,660]);};
+$('restart').onclick=()=>{panel('Money Quest','Start a new run?','<p>Main missions, side quests, and balances will reset.</p>');button('Start new run',()=>{modal.close();reset(true)},'primary')};
+$('prompt').onclick=interact;$('partners').onclick=partners;$('journal').onclick=journal;
+$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);$('sound').setAttribute('aria-label',sound?'Sound on':'Sound off');$('sound').textContent=sound?'♪ On':'♪ Off';tone([540,700]);};
+const alias={KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'ArrowUp',KeyS:'ArrowDown'};
+const directions=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+function press(key){if(key==='KeyE')interact();else keys.add(key);}
+document.addEventListener('keydown',event=>{
+ const key=alias[event.code]||event.code;
+ if(!started||modal.open||event.metaKey||event.ctrlKey||![...directions,'KeyE'].includes(key))return;
+ event.preventDefault();if(!event.repeat)press(key);
+});
+document.addEventListener('keyup',event=>keys.delete(alias[event.code]||event.code));window.addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const key=b.dataset.key;b.onpointerdown=event=>{event.preventDefault();if(!started||modal.open)return;b.setPointerCapture(event.pointerId);press(key);};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys.delete(key);
+ b.onclick=event=>{if(event.detail===0&&started&&!modal.open){press(key);setTimeout(()=>keys.delete(key),160);}};
+});
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+function polygon(points,color){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+function label(str,x,y,color,size=11){
+ ctx.fillStyle=color;ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.fillText(str,Math.round(x),Math.round(y));
+}
+function rng(seed){const n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n);}
+function texture(x,y,w,h,colors,count,seed){
+ for(let i=0;i<count;i++){const a=rng(seed+3*i),b=rng(seed+3*i+1),c=rng(seed+3*i+2);
+  rect(x+a*(w-5),y+b*(h-3),2+Math.floor(c*5),1+(i%5===0?1:0),colors[i%colors.length]);
+ }
+}
+function tree(x,y,variant=0){
+ ellipse(x+9,y+2,23,9,'#3c653f65');rect(x-4,y-25,9,30,'#624d33');rect(x-2,y-23,3,25,'#95704a');
+ const colors=variant?['#415f38','#668347','#879c55','#a5af65']:['#2f5d43','#4d8050','#6f9c55','#9bb96a'];
+ const p=(dx,dy,w,h,c)=>rect(x+dx,y+dy,w,h,c);
+ p(-22,-47,44,33,colors[0]);p(-16,-55,32,44,colors[0]);p(-24,-43,48,22,colors[0]);
+ p(-21,-46,40,25,colors[1]);p(-17,-51,33,29,colors[1]);p(-14,-53,25,24,colors[2]);p(-19,-45,24,15,colors[2]);
+ for(let i=0;i<24;i++){
+  const angle=rng(x+y+i*7)*Math.PI*2, radius=Math.sqrt(rng(x*2+i*9));
+  const dx=Math.cos(angle)*20*radius,dy=-36+Math.sin(angle)*16*radius;
+  p(dx,dy,3+i%4,2,colors[1+i%3]);
+ }
+ p(-12,-50,12,4,colors[3]);p(-17,-44,7,3,colors[3]);p(11,-35,6,3,colors[2]);p(-6,-24,14,3,colors[0]);
+}
+function flowers(x,y,seed){
+ for(let i=0;i<7;i++){const xx=x+rng(seed+i)*33,yy=y+rng(seed+i+19)*15;
+  rect(xx,yy,2,5,'#4c7344');rect(xx-1,yy-1,4,3,['#f4d280','#f6bda1','#e0dce7'][i%3]);
+ }
+}
+function paving(x,y,w,h){
+ rect(x,y,w,h,'#a39165');rect(x+3,y+3,w-6,h-6,'#d3b482');
+ texture(x+5,y+5,w-10,h-10,['#c4a574','#e6c695','#d2ad79'],Math.round(w*h/130),x+y);
+ for(let xx=x+10;xx<x+w-8;xx+=23)for(let yy=y+8;yy<y+h-8;yy+=15){
+  if(rng(xx+yy*3)<.49){rect(xx+(yy%2)*7,yy,10,2,'#bfa477');rect(xx+(yy%2)*7,yy-2,10,1,'#e8c998');}
+ }
+}
+function facade(s){
+ const {x,y,c,trim,name}=s;
+ rect(x-6,y+19,shopW+15,shopH-13,'#3b583e65');rect(x+3,y+48,shopW-6,shopH-46,'#714935');
+ rect(x+7,y+51,shopW-14,shopH-55,'#f4cf97');rect(x+7,y+104,shopW-14,18,'#bd946c');
+ for(let xx=x+10;xx<x+shopW-6;xx+=10){rect(xx,y+59,1,60,'#d3a777');rect(xx+1,y+59,1,59,'#f8d9aa');}
+ polygon([[x-7,y+56],[x+13,y+19],[x+41,y],[x+125,y],[x+155,y+19],[x+shopW+7,y+56]],'#503f37');
+ for(let row=0;row<11;row++){
+  const inset=row<4?37-row*7:13-(row-4)*3;
+  rect(x+inset,y+3+row*4,shopW-inset*2,4,c);
+  for(let xx=x+inset+3+row%2*6;xx<x+shopW-inset-3;xx+=13){
+   rect(xx,y+5+row*4,10,1,'#fff4c440');rect(xx+10,y+6+row*4,2,1,'#50302575');
+  }
+ }
+ const roof=x+110;
+ rect(roof,y+6,13,15,'#784c42');rect(roof-1,y+4,15,4,'#d28d6c');
+ rect(roof+3,y+9,8,2,'#ac6d58');rect(roof+3,y+14,8,2,'#ac6d58');
+ rect(x+12,y+48,142,1,'#f8dec286');
+ rect(x-7,y+49,shopW+14,6,trim);rect(x-7,y+54,shopW+14,3,'#744b3c');
+ rect(x+35,y+58,96,17,'#564539');rect(x+37,y+60,92,13,trim);label(name.toUpperCase(),x+83,y+69,'#3d372e',8);
+ for(const dx of [17,112]){
+  rect(x+dx,y+79,35,25,'#714c37');rect(x+dx+3,y+82,29,16,'#86aaa8');rect(x+dx+5,y+83,26,4,'#a6cdc4');rect(x+dx+16,y+81,3,18,'#eec99d');rect(x+dx+2,y+97,31,4,'#ecd0a9');
+  rect(x+dx-2,y+103,40,5,'#8a513f');flowers(x+dx,y+97,x+dx);
+ }
+ rect(x+65,y+81,36,45,'#654736');rect(x+69,y+84,28,42,'#916143');rect(x+73,y+88,20,12,'#b8d3b8');rect(x+75,y+90,16,3,'#cde3cb');rect(x+91,y+107,3,3,'#f6d181');rect(x+63,y+123,40,5,'#734f34');rect(x+62,y+127,42,3,'#c6a27c');
+}
+function fountain(){
+ const x=574,y=361;
+ ellipse(x,y+8,44,27,'#9e896a');ellipse(x,y,44,26,'#8a806e');ellipse(x,y-3,41,24,'#e3ccaa');ellipse(x,y-3,33,17,'#438c8b');ellipse(x,y-3,29,14,'#7ec3b5');
+ rect(x-4,y-27,8,23,'#a7a290');rect(x-6,y-12,12,8,'#ccc7ac');
+ ellipse(x,y-22,15,5,'#695f55');ellipse(x,y-25,14,5,'#ded3b3');ellipse(x,y-25,10,2,'#88b8b5');
+}
+const tiles=document.createElement('canvas');tiles.width=town.w;tiles.height=town.h;
+let ctx=canvas.getContext('2d');
+function paintTown(){
+ const original=ctx;ctx=tiles.getContext('2d');
+ rect(0,0,town.w,town.h,'#82a15c');
+ for(let y=0;y<town.h;y+=32)for(let x=0;x<town.w;x+=32){
+  if(rng(x*17+y*6)<.32)rect(x,y,32,32,'#89a662');
+ }
+ texture(0,0,town.w,town.h,['#729653','#98b471','#688e53','#a2ba75'],3200,8);
+ rect(0,0,town.w,44,'#6b8d68');rect(0,0,town.w,28,'#537b67');rect(0,0,town.w,16,'#3c685e');
+ paving(20,242,1112,78);paving(20,569,1112,64);paving(534,244,82,388);paving(364,326,404,190);
+ shops.forEach((s,i)=>{
+  const d=door(i);paving(d.x-23,d.y-2,46,(i<4?248:575)-d.y+8);
+  if(i>=4)paving(d.x-23,d.y-2,46,39);
+  facade(s);
+  for(const xx of [s.x-16,s.x+shopW+12]){
+   rect(xx-5,d.y-4,12,9,'#80513b');rect(xx-5,d.y-5,12,2,'#be8657');
+   rect(xx-8,d.y-11,18,7,'#517841');rect(xx-5,d.y-13,11,7,'#89a25d');
+   rect(xx-2,d.y-11,3,2,'#f3d086');rect(xx+3,d.y-12,2,2,'#f5acd2');
+  }
+ });
+ for(let x=22;x<1140;x+=37){
+  tree(x,66+Math.floor(rng(x)*14),x%3===0);tree(x,696-Math.floor(rng(x+15)*21),x%4===0);
+ }
+ for(const [x,y] of [[34,210],[74,212],[1048,223],[1106,234],[23,397],[76,400],[75,495],[1062,497],[1120,421],[1122,540],[321,376],[767,402],[1009,364],[1055,374],[347,559],[753,557],[105,559]])tree(x,y,rng(x)>.5);
+ for(let i=0;i<34;i++){
+  const xx=35+i*61%1050, yy=i%2===0?329+i*11%21:636+i*7%20;
+  flowers(xx,yy,xx+yy);
+ }
+ for(const [x,y] of [[406,365],[713,365],[416,520],[690,520]]){
+  rect(x,y,28,7,'#6a5136');rect(x,y-5,28,8,'#ba8e58');rect(x,y-4,28,2,'#e6b97c');rect(x+2,y+5,3,4,'#644c33');rect(x+23,y+5,3,4,'#644c33');
+ }
+ for(const [x,y] of [[402,381],[705,384],[403,491],[712,498]]){
+  rect(x-3,y-21,6,22,'#514c47');rect(x-4,y-1,8,3,'#74685b');rect(x-6,y-25,12,9,'#6c6552');
+  rect(x-4,y-23,8,5,'#ffe3a3');rect(x-5,y-27,10,2,'#7d7254');
+ }
+ for(let i=0;i<19;i++){
+  const x=778+i*18,y=657;
+  rect(x,y-15,3,19,'#a67f57');rect(x+1,y-15,1,13,'#d1b085');
+  if(i<18){rect(x,y-10,18,2,'#b69060');rect(x,y-4,18,2,'#b69060');}
+ }
+ fountain();ctx=original;
+}
+function displayShelf(x,y,color,seed){
+ rect(x,y,94,51,'#664634');rect(x+3,y+3,88,42,color);
+ for(let row=0;row<2;row++){
+  rect(x+4,y+20+row*21,86,4,'#8d5f42');
+  for(let i=0;i<10;i++){const h=6+Math.floor(rng(seed+row*20+i)*8);rect(x+6+i*8,y+20+row*21-h,5,h,['#b16f54','#c6aa5e','#7b9b76','#9c8ca8'][i%4]);}
+ }
+}
+function pot(x,y){
+ rect(x-7,y-9,14,10,'#92593f');rect(x-5,y-8,9,8,'#c18157');rect(x-8,y-11,16,3,'#d29d68');
+ rect(x-2,y-28,3,17,'#446d4a');rect(x-10,y-24,9,5,'#649758');rect(x+1,y-20,9,5,'#699a57');rect(x-2,y-30,6,4,'#9cb563');
+}
+function roomArt(){
+ const s=shops[room];
+ rect(0,0,W,H,'#27382b');
+ rect(47,25,546,301,'#604737');rect(51,28,538,292,s.c);rect(58,37,524,69,s.trim);rect(58,103,524,207,'#c69766');
+ for(let y=104;y<308;y+=10){
+  rect(59,y,521,2,'#a77a52');
+  for(let x=61+(y%3)*11;x<580;x+=44)rect(x,y+2,1,8,'#aa805b');
+ }
+ texture(61,107,515,199,['#bc8a5d','#d3a574'],610,room*32+3);
+ rect(58,100,524,7,'#825943');rect(50,308,540,12,'#8e6751');
+ rect(298,301,44,19,'#523a32');rect(302,300,36,10,'#e1ba87');
+ rect(251,204,138,86,'#8b5246');rect(254,207,132,80,s.c);rect(259,211,122,72,s.trim);rect(265,216,110,61,s.c);
+ for(let i=0;i<6;i++){const x=277+17*i;rect(x,223,5,5,s.trim);rect(x,265,5,5,s.trim);}
+ for(const x of [110,464]){
+  rect(x,53,60,37,'#6f5439');rect(x+4,57,52,29,'#83b6ad');rect(x+5,57,50,5,'#add5c8');rect(x+28,54,4,33,'#eac392');rect(x+2,86,56,5,'#f8d4a4');
+ }
+ displayShelf(82,112,s.trim,room+8);displayShelf(464,112,s.trim,room+20);
+ rect(251,53,138,29,'#76533c');rect(254,56,132,23,'#f3d2a1');label(s.name.toUpperCase(),320,71,'#624738',10);
+ for(const x of [188,451])pot(x,150);
+ const props=['JOB BOARD','STICKER STOCK','SAVINGS DESK','GAME STATIONS','LOCAL PRODUCE','SEED LIBRARY'];
+ for(const x of [99,465]){
+  rect(x,241,76,25,'#754c36');rect(x+3,237,70,9,'#ac774e');rect(x+5,237,66,2,'#e6b17b');
+  for(let i=0;i<6;i++){rect(x+7+i*10,233,7,6,i%2?s.c:s.trim);rect(x+8+i*10,232,5,2,'#fff2ca');}
+  label(props[room],x+37,280,'#694934',7);
+ }
+ rect(260,133,120,28,'#754c36');rect(257,130,126,10,'#b98355');rect(258,130,124,2,'#edba81');
+ for(const x of [203,411]){
+  if(room===5){
+   rect(x,222,28,42,'#795a40');rect(x+2,224,24,38,'#684c38');
+   for(let y=227;y<261;y+=10)for(let dx=5;dx<25;dx+=8){rect(x+dx,y,3,7,'#7ea85a');rect(x+dx-2,y,7,3,'#9fc970');}
+  }else if(room===3){
+   rect(x,228,25,34,'#474453');rect(x+2,230,21,20,'#242e3c');rect(x+4,232,17,15,'#69a3a7');rect(x+5,235,10,3,'#b4e0c7');rect(x+4,253,17,4,'#8480a3');
+  }else if(room===4){
+   rect(x,223,25,36,'#895c3f');rect(x+2,225,21,29,'#a4794a');
+   for(let row=0;row<4;row++)for(let col=0;col<3;col++)rect(x+4+col*6,227+row*7,5,5,['#c66b52','#e7be62','#7fa258'][(row+col)%3]);
+  }
+ }
+ rect(269,123,19,9,'#486354');rect(271,124,15,3,'#acf0c5');rect(352,122,20,10,'#e8d3ae');rect(354,124,12,1,'#a17c59');
+}
+function person(x,y,dir,shirt,skin,hair,moving,hero=false){
+ const stride=moving?Math.floor(time*10)%2:0;
+ ellipse(x,y-1,10,4,'#332b2666');
+ rect(x-6,y-7,5,6,'#45465b');rect(x+1,y-7,5,6,'#45465b');
+ rect(x-7,y-3+stride*2,6,3,'#43372e');rect(x+1,y-3+(moving?1-stride:0)*2,6,3,'#43372e');
+ rect(x-8,y-17,16,11,'#493b38');rect(x-6,y-16,12,9,shirt);
+ rect(x-10,y-15,4,7,skin);rect(x+6,y-15,4,7,skin);
+ rect(x-5,y-27,10,12,skin);rect(x-7,y-29,14,6,hair);rect(x-7,y-26,2,7,hair);rect(x+5,y-26,2,6,hair);
+ if(dir==='up'){
+  rect(x-5,y-25,10,7,hair);rect(x-4,y-27,7,2,'#77554b');
+  if(hero){rect(x-5,y-16,10,8,'#5f4747');rect(x-4,y-15,8,6,'#c88854');rect(x-3,y-14,6,2,'#edb275');}
+ }
+ else{
+  const eyes=dir==='left'?[-4,-1]:dir==='right'?[1,4]:[-3,3];
+  eyes.forEach(dx=>rect(x+dx,y-22,1,2,'#352c30'));rect(x-2,y-18,4,1,'#89503f');
+  rect(x-4,y-25,6,1,'#f3b69455');rect(x-4,y-13,8,2,'#f8eddb55');
+  if(hero){rect(x-8,y-30,16,5,'#bf7850');rect(x-6,y-33,12,4,'#eab870');rect(x-9,y-27,18,2,'#a9684d');}
+ }
+}
+function pin(text,x,y){
+ const w=text.length*5+12;rect(x-w/2,y-11,w,15,'#554534');rect(x-w/2+1,y-10,w-2,13,'#f5dc9c');
+ polygon([[x-3,y+3],[x+3,y+3],[x,y+7]],'#f5dc9c');label(text,x,y-1,'#514233',8);
+}
+function camera(){return room<0?{x:clamp(player.x-W/2,0,town.w-W),y:clamp(player.y-H*.57,0,town.h-H)}:{x:0,y:0};}
+function placeable(x,y){
+ if(room>=0){
+  if(x<65||x>575||y<113||y>309)return false;
+  const prop=room>=3&&y>220&&y<267&&(x>200&&x<233||x>408&&x<441);
+  return !prop&&!((x>253&&x<386&&y<162)||(y<166&&(x<180||x>460))||(y>236&&y<269&&(x>94&&x<180||x>460&&x<547)));
+ }
+ if(x<18||x>town.w-18||y<77||y>town.h-23)return false;
+ if(inCity())return cityWalkable(x,y);
+ if((x-574)**2/49**2+(y-362)**2/25**2<1)return false;
+ return !shops.some(s=>x>s.x-4&&x<s.x+shopW+4&&y>s.y+15&&y<s.y+shopH+3);
+}
+function draw(){
+ if(inCity()){drawCity();return;}
+ if(room<0){
+  ctx.drawImage(tiles,Math.round(cam.x),Math.round(cam.y),W,H,0,0,W,H);
+  ctx.save();ctx.translate(-Math.round(cam.x),-Math.round(cam.y));
+  for(let i=0;i<9;i++){const x=546+i*7,y=353+Math.sin(time*2.7+i*2)*8;rect(x,y,3,1,'#d2e9ce');}
+  shops.forEach((s,i)=>{
+   const d=door(i);
+   if(i===state.next||i>=4)pin(i===state.next?'MAIN QUEST':i===4?'MARKET':'GARDEN',d.x,d.y+13);
+  });
+  if(state.garden===1)litter.forEach(([x,y],i)=>{
+   if(state.trash.includes(i))return;
+   rect(x-4,y-1,9,5,'#65745866');rect(x-3,y-5,7,6,i%2?'#f3daa8':'#f6ebd2');rect(x-1,y-3,3,1,'#b6a278');rect(x+3,y-6,1,2,'#fff5d8');
+  });
+  person(player.x,player.y,player.dir,'#4b7775','#d69a71','#503b32',walking,true);
+  ctx.restore();
+ }else{
+  ctx.drawImage(interiors[room],0,0);
+  const s=shops[room],n=()=>person(320,176,'down',s.c,['#ab694e','#d89c76','#ac745d','#c28a62','#d28d66','#b97552'][room],'#47362d',false);
+  if(player.y>=176)n();
+  person(player.x,player.y,player.dir,'#4b7775','#d69a71','#503b32',walking,true);
+  if(player.y<176)n();
+  pin(s.npc,320,136);
+ }
+}
+function step(dt){
+ const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+ const dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
+ walking=dx!==0||dy!==0;
+ if(walking){
+  const speed=2.55*dt/Math.hypot(dx,dy);
+  if(placeable(player.x+dx*speed,player.y))player.x+=dx*speed;
+  if(placeable(player.x,player.y+dy*speed))player.y+=dy*speed;
+  player.dir=dx?(dx>0?'right':'left'):(dy>0?'down':'up');
+ }
+ cam=camera();
+ const activeTarget=nearest();
+ $('prompt').classList.toggle('hidden',!activeTarget);
+ if(activeTarget){
+  const str=(matchMedia('(pointer:coarse)').matches?'':'E · ')+activeTarget.label;
+  if($('prompt').textContent!==str)$('prompt').textContent=str;
+ }
+ const scene=inCity()?(room>=0?districts[state.city].place:districts[state.city].name):room>=0?shops[room].name:player.y>390?'South Broadway':'Broadway Town Square';
+ const objective=inCity()?(state.cityDone?'Board at the east shelter':districts[state.city].title):state.next<4?missions[state.next].name:'Explore the neighborhood';
+ if($('objective').textContent!==objective)$('objective').textContent=objective;
+ if($('scene').textContent!==scene)$('scene').textContent=scene;
+}
+function loop(now){
+ const dt=Math.min(2,(now-last)/16.667||1);last=now;
+ if(!modal.open){time+=dt/60;if(started)step(dt);}
+ draw();requestAnimationFrame(loop);
+}
+const cityBuildings=[
+ [{x:58,w:151,h:113},{x:248,w:144,h:145,venue:true},{x:416,w:176,h:164},{x:624,w:120,h:124},{x:766,w:153,h:173},{x:982,w:126,h:104}],
+ [{x:44,w:168,h:131},{x:240,w:161,h:105},{x:468,w:204,h:122,venue:true},{x:705,w:149,h:165},{x:886,w:116,h:122},{x:1026,w:98,h:142}],
+ [{x:53,w:173,h:142},{x:261,w:168,h:174},{x:468,w:146,h:97},{x:655,w:210,h:118,venue:true},{x:899,w:190,h:153}]
+];
+function cityWalkable(x,y){
+ return y<=435&&!cityBuildings[state.city].some(b=>x>b.x-4&&x<b.x+b.w+4&&y>237-b.h&&y<241);
+}
+function light(x,y,size,color){
+ const grad=ctx.createRadialGradient(x,y,0,x,y,size);
+ grad.addColorStop(0,color);grad.addColorStop(1,'transparent');rect(x-size,y-size,size*2,size*2,grad);
+}
+function brickFace(x,y,w,h,color){
+ rect(x,y,w,h,color);
+ for(let j=0;j<h;j+=8){
+  rect(x,y+j,w,1,'#15162777');
+  for(let i=5+(j%16===0?7:0);i<w;i+=16)rect(x+i,y+j,1,7,'#11162761');
+ }
+}
+function neon(text,x,y,accent,size=13){
+ const w=Math.ceil(text.length*size*.64)+17;
+ light(x,y-4,64,accent+'24');
+ rect(x-w/2-2,y-size-4,w+4,size+12,'#151529');
+ rect(x-w/2,y-size-2,w,size+8,accent);rect(x-w/2+2,y-size,w-4,size+4,'#231b36');
+ ctx.save();ctx.shadowColor=accent;ctx.shadowBlur=8;label(text,x,y,accent,size);ctx.restore();
+}
+function skyline(y,d,seed){
+ for(let i=0;i<40;i++){
+  const x=i*30,w=23+Math.floor(rng(i+seed)*25),height=21+Math.floor(rng(i*8+seed)*68);
+  rect(x,y-height,w,height,'#222342');rect(x+3,y-height-3,w-9,3,'#29294b');
+  if(i%5===0){rect(x+w/2,y-height-19,1,19,'#565d87');rect(x+w/2-1,y-height-20,3,2,d.accent);}
+  for(let col=x+5;col<x+w-5;col+=6)for(let row=y-height+6;row<y-8;row+=7){
+   const val=rng(col+row*7);
+   if(val>.49)rect(col,row,2,3,val>.88?'#dbab81':val>.7?'#6d92ad':'#494970');
+  }
+ }
+}
+function cityBuilding(b,i,d){
+ const {x,w,h,venue}=b,y=238-h;
+ rect(x+12,y+8,w+10,h+8,'#101528aa');
+ rect(x,y,w,h,'#10162e');brickFace(x+4,y+16,w-8,h-19,venue?d.base:['#34344d','#454052','#293955'][i%3]);
+ rect(x-4,y,w+8,16,'#10162b');rect(x-3,y+1,w+6,3,'#67688e');
+ rect(x+1,y+4,w-2,10,'#292d49');rect(x-3,y+13,w+6,3,'#4a4a70');
+ rect(x+8,y-8,26,9,'#20273e');rect(x+10,y-9,20,2,'#626487');
+ for(let z=11;z<29;z+=4)rect(x+z,y-7,2,5,'#41486a');
+ if(i%2===0){rect(x+w-31,y-20,2,21,'#6e6d99');rect(x+w-35,y-16,10,2,'#535b83');rect(x+w-32,y-21,4,2,d.other);}
+ for(let yy=y+26;yy<203;yy+=24)for(let xx=x+12;xx<x+w-13;xx+=24){
+  const color=rng(xx*13+yy*17)>.7?'#d6a081':rng(xx+yy)>.52?'#6a8da8':'#393960';
+  rect(xx-2,yy-2,15,16,'#1b1e37');rect(xx,yy,11,11,color);
+  rect(xx+5,yy,1,11,'#232942');rect(xx,yy+5,11,1,'#343452');rect(xx-2,yy+11,15,2,'#58516a');
+ }
+ rect(x+4,207,w-8,30,'#25273c');rect(x+4,207,w-8,2,'#5c576b');
+ const center=x+w/2;
+ if(venue){
+  neon(d.place,center,195,d.accent,d.style==='station'?10:12);
+  light(center,220,62,d.accent+'66');
+  rect(center-17,208,34,30,'#111830');rect(center-14,210,28,28,'#61537d');rect(center-10,212,20,20,'#7fa9c0');
+  rect(center-9,213,18,3,'#c0e5e5');rect(center-1,211,2,28,'#37324e');rect(center-20,238,40,4,d.accent);
+  for(const xx of [x+12,x+w-45]){
+   rect(xx,212,31,18,d.accent);rect(xx+2,214,27,14,'#2c344e');
+   for(let a=0;a<5;a++)rect(xx+4+a*5,215+a%3,2,11-a%3,a%2?d.other:'#566d84');
+  }
+ }else{
+  for(let xx=x+12;xx<x+w-16;xx+=24){rect(xx,214,14,16,'#151a32');rect(xx+2,215,10,4,'#4a526f');}
+  if(i%2===0)neon(i%3===0?'OPEN':'LOFTS',center,205,d.other,8);
+ }
+}
+function curb(y,d){
+ rect(0,y,town.w,26,'#45435d');rect(0,y,town.w,2,'#6c6681');rect(0,y+22,town.w,3,'#777086');rect(0,y+25,town.w,2,'#121a30');
+ for(let x=0;x<town.w;x+=19)rect(x,y+2,1,21,'#77738855');
+ for(let x=55;x<town.w;x+=108){
+  rect(x-3,y+15,9,7,'#23283d');rect(x,y-11,3,28,'#8b879d');rect(x,y-12,13,3,'#9693aa');
+  rect(x+7,y-9,7,3,'#fff2bd');light(x+10,y+7,28,d.other+'49');
+ }
+}
+function car(x,y,color,dir=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ rect(-3,12,61,12,'#10182ca8');rect(5,17,10,7,'#151827');rect(39,17,10,7,'#151827');
+ rect(0,7,54,12,color);rect(9,1,34,12,color);rect(13,2,26,7,'#252f4d');
+ rect(14,2,24,2,'#7ea0b1');rect(29,2,2,6,color);rect(4,9,45,2,'#f6d4dd55');rect(46,12,8,3,'#fff0bf');rect(0,12,5,3,'#fa6598');
+ rect(2,19,49,2,'#161c30');ctx.restore();
+}
+function shelter(d){
+ const x=898,y=363;
+ rect(x-4,y+25,72,23,'#1a223c99');rect(x,y,4,42,'#7e7394');rect(x+58,y,4,42,'#7e7394');
+ rect(x+4,y+8,54,30,'#46516c');rect(x+7,y+11,48,19,'#668a9b');rect(x+9,y+12,30,2,'#9dd4d3');
+ rect(x+4,y+31,54,4,'#a57a7c');rect(x-3,y-4,68,9,'#26344f');rect(x-3,y-4,68,2,d.other);
+ label('TRANSIT',x+30,y+2,'#ecf7ff',8);rect(x+66,y+3,3,35,'#8090ae');rect(x+63,y+6,9,9,d.accent);
+}
+function paintCity(d,i){
+ const grad=ctx.createLinearGradient(0,0,0,town.h);
+ grad.addColorStop(0,'#171633');grad.addColorStop(.34,'#302747');grad.addColorStop(1,'#202e45');
+ rect(0,0,town.w,town.h,grad);
+ for(let n=0;n<105;n++){const x=rng(n+270)*town.w,y=rng(n+860)*71;rect(x,y,n%9===0?2:1,1,n%4?'#857dab':'#eed2b1');}
+ ellipse(877,47,24,24,'#c4cad9');ellipse(886,41,23,20,'#201c3c');
+ skyline(107,d,i*79+6);
+ rect(0,106,town.w,4,'#7b506f');rect(0,110,town.w,7,'#24243e');
+ for(let x=7;x<town.w;x+=26){rect(x,108,14,2,d.accent+'66');rect(x,117,3,27,'#292a44');}
+ cityBuildings[i].forEach((b,index)=>cityBuilding(b,index,d));
+ curb(240,d);curb(372,d);
+ rect(0,268,town.w,103,'#252a40');texture(0,269,town.w,101,['#2a2f47','#353850','#20273b','#555372'],630,i*213+19);
+ for(let x=5;x<town.w;x+=32){rect(x,314,17,2,'#ab806c');rect(x,318,17,1,'#514457');}
+ rect(0,269,town.w,2,'#69617c');rect(0,369,town.w,2,'#69617c');
+ for(const x of [181,706,962])for(let y=275;y<368;y+=13)rect(x,y,34,5,'#77748b');
+ for(let n=0;n<55;n++){
+  const x=rng(n+71+i*40)*town.w,y=272+rng(n+365)*94;
+  rect(x,y,12+rng(n+37)*19,1,n%3===0?d.accent+'42':d.other+'36');
+ }
+ for(const [x,y,c,dir] of [[105,288,'#b65578',1],[490,327,'#396e83',-1],[799,344,'#815f9e',1],[1034,285,'#a87562',1]])car(x,y,c,dir);
+ for(let x=12;x<town.w;x+=22){rect(x,409,18,2,'#6b6582');rect(x,415,2,24,'#4d5671');}
+ if(i===2){
+  rect(0,443,town.w,261,'#223b58');rect(0,442,town.w,6,'#707988');
+  texture(0,452,town.w,245,['#385471','#466083','#2a4a65','#658399'],1500,109);
+  for(let x=91;x<town.w;x+=148){rect(x,440,18,9,'#9e7a68');light(x+9,464,50,d.other+'35');}
+ }else{
+  for(let x=31;x<town.w;x+=110){
+   brickFace(x,440,90,140,i===1?'#4a364a':'#30334f');
+   rect(x-4,436,98,7,'#79718a');rect(x+6,450,63,10,'#1c2137');
+   for(let j=0;j<6;j++)rect(x+10+j*10,452,6,5,j%2?'#817286':d.other+'66');
+   rect(x+11,481,67,31,'#202a41');rect(x+11,514,67,3,'#66647a');
+  }
+ }
+ shelter(d);
+}
+function paintCityRoom(d,i){
+ rect(0,0,W,H,'#12172a');rect(42,24,556,302,'#41415e');rect(51,33,538,282,'#292a44');
+ rect(58,37,524,66,d.base);brickFace(58,38,524,63,d.base);rect(58,99,524,5,d.accent);
+ for(let y=105;y<307;y+=16)for(let x=58;x<582;x+=16)rect(x,y,15,15,(x+y)%32===3?'#42435f':'#353851');
+ texture(58,105,524,203,['#53536c','#2b2d48','#3b405b'],520,i*11+583);
+ neon(d.place,320,75,d.accent,13);
+ rect(269,125,104,31,'#1a1a35');rect(262,122,116,12,'#67607c');rect(263,122,114,2,d.other);
+ rect(270,115,22,8,'#171f35');rect(272,116,17,3,d.other);rect(347,117,16,5,'#efc9a5');
+ for(const x of [100,145,444,489])for(const y of [115,228]){
+  if(i===0){
+   rect(x,y,32,35,'#201f39');rect(x,y,29,3,d.accent);rect(x+3,y+5,23,13,'#4b5177');
+   rect(x+6,y+7,17,9,'#1f304d');rect(x+8,y+9,5,4,d.other);rect(x+16,y+11,4,3,d.accent);
+   rect(x+2,y+19,25,3,'#786f9b');rect(x+5,y+24,19,6,d.accent+'77');
+  }else{
+   rect(x,y+5,34,26,'#4f4152');rect(x,y+5,32,4,d.other);rect(x+3,y+10,26,17,'#252c46');
+   for(let j=0;j<4;j++)rect(x+6+j*5,y+13+j%3,4,10,i===1?['#ad82a7','#d78e64','#7ab6a8','#e0ac75'][j]:d.accent+'99');
+  }
+ }
+ rect(298,302,44,17,'#15162d');rect(302,302,36,4,d.accent);
+ for(let y=224;y<294;y+=10){rect(300,y,2,6,d.other+'77');rect(338,y,2,6,d.other+'77');}
+}
+function drawCity(){
+ const d=districts[state.city];
+ if(room>=0){
+  ctx.drawImage(cityRooms[state.city],0,0);
+  const npc=()=>person(320,176,'down',d.accent,['#a96552','#d99b74','#bb815d'][state.city],'#38263d',false);
+  if(player.y>=176)npc();
+  person(player.x,player.y,player.dir,'#56b5b3','#d69a71','#503b32',walking,true);
+  if(player.y<176)npc();pin(d.npc,320,137);return;
+ }
+ const x=Math.round(cam.x),y=Math.round(cam.y);
+ ctx.drawImage(cityMaps[state.city],x,y,W,H,0,0,W,H);
+ ctx.save();ctx.translate(-x,-y);
+ for(let i=0;i<14;i++){
+  const xx=i*83+18,yy=278+i*41%82;
+  rect(xx,yy,4+Math.floor(7*(Math.sin(time*1.5+i)+1)),1,d.other+'55');
+ }
+ if(state.city===2)for(let i=0;i<19;i++){
+  const xx=40+i*57,yy=463+(i*19)%173;
+  rect(xx+Math.sin(time+i)*7,yy,12,1,d.other+'55');
+ }
+ const door=cityDoor();
+ if(!state.cityDone)pin('MAIN QUEST',door.x,door.y+18);
+ else pin('BOARD SHUTTLE',cityDepot.x,cityDepot.y+15);
+ person(player.x,player.y,player.dir,'#56b5b3','#d69a71','#503b32',walking,true);
+ ctx.restore();
+}
+function prerender(w,h,paint){
+ const layer=document.createElement('canvas');layer.width=w;layer.height=h;
+ const old=ctx;ctx=layer.getContext('2d');paint();ctx=old;return layer;
+}
+const cityMaps=districts.map((d,i)=>prerender(town.w,town.h,()=>paintCity(d,i)));
+const cityRooms=districts.map((d,i)=>prerender(W,H,()=>paintCityRoom(d,i)));
+
+paintTown();
+const interiors=shops.map((_,i)=>{
+ const layer=document.createElement('canvas');layer.width=W;layer.height=H;
+ const original=ctx;ctx=layer.getContext('2d');room=i;roomArt();ctx=original;return layer;
+});
+reset(false);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
